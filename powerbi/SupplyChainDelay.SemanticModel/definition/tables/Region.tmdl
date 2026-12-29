@@ -1,0 +1,32 @@
+/// Region and the market it belongs to
+table Region
+	lineageTag: 0672061a-912f-571e-b724-f1ae88c478ba
+
+	column Region
+		dataType: string
+		isKey
+		lineageTag: e739aa9b-d78a-5a02-88c9-e5b0889f1507
+		summarizeBy: none
+		sourceColumn: order_region
+
+		annotation SummarizationSetBy = User
+
+	column Market
+		dataType: string
+		lineageTag: 21eb222e-f01d-5928-8945-7c2d7e86e7e9
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = User
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "dim_region"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

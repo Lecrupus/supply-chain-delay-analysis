@@ -1,0 +1,12 @@
+relationship 552e57b6-6eb0-518d-b33a-7aaca9fb6f0b
+	fromColumn: Orders.'Order date'
+	toColumn: Date.Date
+
+relationship 93c2234c-fe77-5b01-8413-3687b78681be
+	fromColumn: Orders.'Shipping mode key'
+	toColumn: 'Shipping mode'.'Shipping mode'
+
+relationship b31c7864-c271-50f7-a7e5-8a7116712922
+	fromColumn: Orders.'Region key'
+	toColumn: Region.Region
+

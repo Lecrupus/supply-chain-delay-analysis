@@ -1,0 +1,204 @@
+/// One row per order
+table Orders
+	lineageTag: 45d79d51-6c50-5b4e-9fe7-63b34d85a65e
+
+	/// All orders, including cancelled ones
+	measure 'Orders placed' = COUNTROWS(Orders)
+		formatString: #,##0
+		lineageTag: 837544fe-fdfa-562d-b2c5-6190a91ab2ab
+
+	/// Orders that were actually shipped. The base for every rate
+	measure 'Shipped orders' = CALCULATE(COUNTROWS(Orders), Orders[Is cancelled] = 0)
+		formatString: #,##0
+		lineageTag: fb480d5a-9fd3-5a97-ab95-5a62d613270b
+
+	/// Shipped orders that took more days than promised
+	measure 'Late orders' = CALCULATE(COUNTROWS(Orders), Orders[Is late] = 1) + 0
+		formatString: #,##0
+		lineageTag: 40d64464-3f63-5cdd-9242-470479694766
+
+	/// Late orders as a share of shipped orders
+	measure 'Late rate' = DIVIDE([Late orders], [Shipped orders])
+		formatString: 0.0%
+		lineageTag: ae4c7409-d76b-5553-9787-a8c3798fa5f2
+
+	/// Average days promised on shipped orders
+	measure 'Days promised (avg)' = CALCULATE(AVERAGE(Orders[Days promised]), Orders[Is cancelled] = 0)
+		formatString: 0.0
+		lineageTag: 86b6bd7b-9c9e-5295-9f92-de3f198415bc
+
+	/// Average days shipped orders really took
+	measure 'Days taken (avg)' = CALCULATE(AVERAGE(Orders[Days taken]), Orders[Is cancelled] = 0)
+		formatString: 0.0
+		lineageTag: 4ac42200-5f60-5014-a3e3-a69ddf1a925d
+
+	/// How late a late order is, on average
+	measure 'Days late (avg)' = CALCULATE(AVERAGE(Orders[Days vs promise]), Orders[Is late] = 1)
+		formatString: 0.0
+		lineageTag: 572d3ae2-5922-5aa0-925c-ccc144969469
+
+	/// Net sales value of late orders. Not money lost
+	measure 'Late sales' = CALCULATE(SUM(Orders[Net sales]), Orders[Is late] = 1)
+		formatString: \$#,##0
+		lineageTag: b1a883e8-a193-5a5b-8ad3-b3a187d4831a
+
+	/// Difference from the average of the regions in view, in percentage points
+	measure 'Late rate vs average' = [Late rate] - CALCULATE([Late rate], ALLSELECTED(Region))
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 7f505570-3e0b-5733-b3e8-7a63e164b105
+
+	/// Share of a shipping mode's orders that took this many days
+	measure 'Share of service' = DIVIDE([Shipped orders], CALCULATE([Shipped orders], ALLSELECTED(Orders[Days taken])))
+		formatString: 0.0%
+		lineageTag: bbc996e8-982c-5bba-9e77-0b4852a47144
+
+	column 'Order ID'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: c17ea707-d8df-5e0d-94fb-b63d4430c264
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: e6a5ecb9-811b-5ac9-b42f-22e990c5a925
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Order date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 853300ff-54a4-5ee3-a69e-cd550197d41b
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Shipping mode key'
+		dataType: string
+		isHidden
+		lineageTag: 67d129a3-bef2-5472-99fd-e7425ddd37a9
+		summarizeBy: none
+		sourceColumn: shipping_mode
+
+		annotation SummarizationSetBy = User
+
+	column 'Region key'
+		dataType: string
+		isHidden
+		lineageTag: 00e27294-5b72-5a92-9fe9-6f94141a8819
+		summarizeBy: none
+		sourceColumn: order_region
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer segment'
+		dataType: string
+		lineageTag: 01982f59-3cbf-5692-8fbf-856a4d017ca3
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = User
+
+	column 'Payment type'
+		dataType: string
+		lineageTag: 769cb946-fd5e-5336-bc34-c60c924079cb
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = User
+
+	column 'Days promised'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: bc1cb361-c94d-50c9-806c-5eb0dcd50a38
+		summarizeBy: none
+		sourceColumn: days_promised
+
+		annotation SummarizationSetBy = User
+
+	column 'Days taken'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: aee43c23-52a9-51a7-9e9e-a8f0465edc8b
+		summarizeBy: none
+		sourceColumn: days_actual
+
+		annotation SummarizationSetBy = User
+
+	column 'Days vs promise'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e002dddb-b24c-577b-b88d-a74ef5177e83
+		summarizeBy: none
+		sourceColumn: days_vs_promise
+
+		annotation SummarizationSetBy = User
+
+	column 'Order hour'
+		dataType: int64
+		formatString: 0
+		lineageTag: daba5a76-6c33-555a-9305-d14fde13dffd
+		summarizeBy: none
+		sourceColumn: order_hour
+
+		annotation SummarizationSetBy = User
+
+	column 'Is cancelled'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: d1e027ce-12f0-53e5-9668-00d195294766
+		summarizeBy: none
+		sourceColumn: is_cancelled
+
+		annotation SummarizationSetBy = User
+
+	column 'Is late'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		lineageTag: dd791fef-5c21-59a2-b10a-e3ea6e0897e1
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	column 'Net sales'
+		dataType: decimal
+		formatString: \$#,##0
+		lineageTag: fc391aee-4ade-546e-b49c-d098f4a77b01
+		summarizeBy: none
+		sourceColumn: net_sales
+
+		annotation SummarizationSetBy = User
+
+	column Profit
+		dataType: decimal
+		formatString: \$#,##0
+		lineageTag: 250ad06c-8d8d-5e6e-aee6-1b52007d70f0
+		summarizeBy: none
+		sourceColumn: profit
+
+		annotation SummarizationSetBy = User
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "fact_orders"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

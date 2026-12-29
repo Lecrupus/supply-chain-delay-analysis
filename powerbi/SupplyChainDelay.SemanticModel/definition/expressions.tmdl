@@ -1,0 +1,12 @@
+/// PostgreSQL server, for example localhost or localhost:5432
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 027b5277-dacb-5290-9230-10a3008c9f83
+
+	annotation PBI_ResultType = Text
+
+/// Database the SQL scripts were run in
+expression Database = "supply_chain" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4395f5ed-ac2d-5931-93ed-4653bd368214
+
+	annotation PBI_ResultType = Text
+

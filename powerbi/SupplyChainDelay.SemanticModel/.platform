@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SupplyChainDelay"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fa2f6c9e-8920-5fcf-8162-782325c48051"
+  }
+}

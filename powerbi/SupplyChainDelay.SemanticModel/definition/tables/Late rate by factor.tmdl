@@ -1,0 +1,54 @@
+/// Late rate for every value of every candidate cause. Not affected by slicers
+table 'Late rate by factor'
+	lineageTag: 55a403fd-7b67-5d15-ad35-d42a2fe81d8e
+
+	/// Difference in late rate between the best and worst group of a factor
+	measure 'Gap best to worst' = MAX('Late rate by factor'[Group late rate]) - MIN('Late rate by factor'[Group late rate])
+		formatString: 0.0%
+		lineageTag: 46588d77-39b5-5c48-86ed-ea012cef0978
+
+	column Factor
+		dataType: string
+		lineageTag: aeffdcfb-d60f-5686-a498-a3600410a2c7
+		summarizeBy: none
+		sourceColumn: factor
+
+		annotation SummarizationSetBy = User
+
+	column Group
+		dataType: string
+		lineageTag: 8bcbe9da-598c-540c-8cfe-54eb389a62fb
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column 'Orders in group'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 148d6d01-4919-5ccd-8f0f-4e6a508cae24
+		summarizeBy: none
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = User
+
+	column 'Group late rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8a9980d4-9d46-5ff9-989a-63fd65180969
+		summarizeBy: none
+		sourceColumn: late_rate
+
+		annotation SummarizationSetBy = User
+
+	partition 'Late rate by factor' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "late_rate_by_factor"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

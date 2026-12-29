@@ -1,0 +1,176 @@
+Output of every query in sql/queries, run on the full dataset.
+
+== 01_validate_raw_data
+ id | severity |                        check_name                         | rows_affected | pct_of_rows |   result   
+----+----------+-----------------------------------------------------------+---------------+-------------+------------
+ B1 | blocker  | Duplicate order_item_id                                   |             0 |        0.00 | pass
+ B2 | blocker  | Missing key, date, mode or delivery status                |             0 |        0.00 | pass
+ B3 | blocker  | Date not in M/D/YYYY H:MM format                          |             0 |        0.00 | pass
+ B4 | blocker  | Unknown shipping mode                                     |             0 |        0.00 | pass
+ B5 | blocker  | Shipping days negative or above 30                        |             0 |        0.00 | pass
+ D1 | issue    | First Class line that took exactly 2 days (all of them)   |         27814 |       15.41 | see report
+ D2 | issue    | Placed after the October 2017 customer ID reset           |          8557 |        4.74 | see report
+ D3 | issue    | Shipped although payment is pending, in review or on hold |         51529 |       28.54 | see report
+ D4 | issue    | Order zipcode empty                                       |        155679 |       86.24 | see report
+ D5 | issue    | Region name with a double space                           |          4045 |        2.24 | see report
+ D6 | issue    | Customer address shifted one column                       |             3 |        0.00 | see report
+ D7 | issue    | Product description empty                                 |        180519 |      100.00 | see report
+
+
+== 02_validate_delivery_logic
+                   check_name                   | issues | orders_checked | result 
+------------------------------------------------+--------+----------------+--------
+ Delivery status matches days and order status  |      0 |          65752 | pass
+ Supplied late flag matches our own calculation |      0 |          65752 | pass
+ Ship date minus order date equals actual days  |      0 |          65752 | pass
+ Ship date is never before order date           |      0 |          65752 | pass
+
+
+== 03_headline_kpis
+ all_orders | cancelled_orders | shipped_orders | late_orders | late_pct | avg_days_late | median_days_late | worst_days_late | late_net_sales | late_sales_pct 
+------------+------------------+----------------+-------------+----------+---------------+------------------+-----------------+----------------+----------------
+      65752 |             2855 |          62897 |       36048 |     57.3 |          1.62 |                1 |               4 |       18082555 |           57.1
+
+
+== 04_late_rate_by_shipping_mode
+ shipping_mode  | promised_days | shipped_orders | late_orders | late_pct | pct_of_shipped | pct_of_all_late | worst_rank 
+----------------+---------------+----------------+-------------+----------+----------------+-----------------+------------
+ First Class    |             1 |           9602 |        9602 |    100.0 |           15.3 |            26.6 |          1
+ Second Class   |             2 |          12256 |        9803 |     80.0 |           19.5 |            27.2 |          2
+ Same Day       |             0 |           3407 |        1648 |     48.4 |            5.4 |             4.6 |          3
+ Standard Class |             4 |          37632 |       14995 |     39.8 |           59.8 |            41.6 |          4
+
+
+== 05_promise_vs_actual_days
+ shipping_mode  | days_promised | days_actual | orders | pct_of_mode | cumulative_pct | mode_avg_actual_days | counts_as_late 
+----------------+---------------+-------------+--------+-------------+----------------+----------------------+----------------
+ Same Day       |             0 |           0 |   1759 |        51.6 |           51.6 |                 0.48 | f
+ Same Day       |             0 |           1 |   1648 |        48.4 |          100.0 |                 0.48 | t
+ First Class    |             1 |           2 |   9602 |       100.0 |          100.0 |                 2.00 | t
+ Second Class   |             2 |           2 |   2453 |        20.0 |           20.0 |                 4.00 | f
+ Second Class   |             2 |           3 |   2422 |        19.8 |           39.8 |                 4.00 | t
+ Second Class   |             2 |           4 |   2473 |        20.2 |           60.0 |                 4.00 | t
+ Second Class   |             2 |           5 |   2452 |        20.0 |           80.0 |                 4.00 | t
+ Second Class   |             2 |           6 |   2456 |        20.0 |          100.0 |                 4.00 | t
+ Standard Class |             4 |           2 |   7610 |        20.2 |           20.2 |                 3.99 | f
+ Standard Class |             4 |           3 |   7517 |        20.0 |           40.2 |                 3.99 | f
+ Standard Class |             4 |           4 |   7510 |        20.0 |           60.2 |                 3.99 | f
+ Standard Class |             4 |           5 |   7458 |        19.8 |           80.0 |                 3.99 | t
+ Standard Class |             4 |           6 |   7537 |        20.0 |          100.0 |                 3.99 | t
+
+
+== 06_monthly_trend
+   month    | shipped_orders | late_pct | change_vs_prev_month_pts | rolling_3m_late_pct | change_vs_last_year_pts 
+------------+----------------+----------+--------------------------+---------------------+-------------------------
+ 2015-01-01 |           1713 |     56.2 |                          |                56.2 |                        
+ 2015-02-01 |           1505 |     57.9 |                      1.7 |                57.0 |                        
+ 2015-03-01 |           1702 |     57.5 |                     -0.4 |                57.2 |                        
+ 2015-04-01 |           1639 |     56.6 |                     -0.9 |                57.3 |                        
+ 2015-05-01 |           1684 |     57.5 |                      1.0 |                57.2 |                        
+ 2015-06-01 |           1651 |     57.0 |                     -0.5 |                57.0 |                        
+ 2015-07-01 |           1704 |     56.5 |                     -0.5 |                57.0 |                        
+ 2015-08-01 |           1678 |     57.6 |                      1.1 |                57.0 |                        
+ 2015-09-01 |           1634 |     58.2 |                      0.6 |                57.4 |                        
+ 2015-10-01 |           1696 |     57.4 |                     -0.8 |                57.7 |                        
+ 2015-11-01 |           1658 |     56.8 |                     -0.6 |                57.4 |                        
+ 2015-12-01 |           1731 |     57.1 |                      0.3 |                57.1 |                        
+ 2016-01-01 |           1703 |     58.6 |                      1.5 |                57.5 |                     2.4
+ 2016-02-01 |           1574 |     56.7 |                     -1.9 |                57.5 |                    -1.1
+ 2016-03-01 |           1700 |     58.1 |                      1.3 |                57.8 |                     0.6
+ 2016-04-01 |           1630 |     56.7 |                     -1.3 |                57.2 |                     0.2
+ 2016-05-01 |           1675 |     58.0 |                      1.2 |                57.6 |                     0.4
+ 2016-06-01 |           1617 |     59.9 |                      1.9 |                58.2 |                     2.9
+ 2016-07-01 |           1662 |     55.5 |                     -4.4 |                57.8 |                    -1.0
+ 2016-08-01 |           1698 |     57.9 |                      2.4 |                57.7 |                     0.3
+ 2016-09-01 |           1664 |     57.0 |                     -0.9 |                56.8 |                    -1.2
+ 2016-10-01 |           1703 |     57.3 |                      0.3 |                57.4 |                    -0.1
+ 2016-11-01 |           1639 |     57.0 |                     -0.3 |                57.1 |                     0.3
+ 2016-12-01 |           1690 |     58.6 |                      1.5 |                57.6 |                     1.5
+ 2017-01-01 |           1685 |     55.8 |                     -2.8 |                57.1 |                    -2.8
+ 2017-02-01 |           1538 |     57.2 |                      1.4 |                57.2 |                     0.4
+ 2017-03-01 |           1710 |     57.5 |                      0.4 |                56.8 |                    -0.5
+ 2017-04-01 |           1666 |     55.0 |                     -2.5 |                56.6 |                    -1.7
+ 2017-05-01 |           1672 |     57.7 |                      2.7 |                56.8 |                    -0.3
+ 2017-06-01 |           1605 |     56.8 |                     -1.0 |                56.5 |                    -3.1
+ 2017-07-01 |           1693 |     57.1 |                      0.3 |                57.2 |                     1.6
+ 2017-08-01 |           1695 |     57.9 |                      0.8 |                57.2 |                     0.0
+ 2017-09-01 |           1640 |     57.4 |                     -0.5 |                57.4 |                     0.3
+ 2017-10-01 |           2019 |     56.3 |                     -1.1 |                57.2 |                    -1.0
+ 2017-11-01 |           1956 |     57.9 |                      1.6 |                57.2 |                     0.8
+ 2017-12-01 |           2031 |     57.7 |                     -0.2 |                57.3 |                    -0.9
+ 2018-01-01 |           2037 |     58.7 |                      1.0 |                58.1 |                     2.9
+
+
+== 07_region_ranking
+ worst_rank |    market    |  order_region   | shipped_orders | late_pct | expected_late_pct | region_effect_pts | margin_of_error_pts 
+------------+--------------+-----------------+----------------+----------+-------------------+-------------------+---------------------
+          1 | Africa       | Central Africa  |            533 |     60.0 |              57.7 |               2.4 |                 4.2
+          2 | Africa       | East Africa     |            589 |     59.1 |              57.7 |               1.4 |                 4.0
+          3 | USCA         | South of USA    |           1280 |     58.8 |              57.7 |               1.2 |                 2.7
+          4 | Pacific Asia | West Asia       |           1935 |     58.5 |              58.2 |               0.3 |                 2.2
+          5 | Europe       | Western Europe  |           9563 |     58.4 |              57.7 |               0.7 |                 1.0
+          6 | Europe       | Eastern Europe  |           1246 |     58.0 |              58.2 |              -0.2 |                 2.7
+          7 | Pacific Asia | Southeast Asia  |           4173 |     58.0 |              57.4 |               0.6 |                 1.5
+          8 | Pacific Asia | South Asia      |           3219 |     57.9 |              58.1 |              -0.2 |                 1.7
+          9 | USCA         | US Center       |           1852 |     57.8 |              58.6 |              -0.8 |                 2.2
+         10 | USCA         | East of USA     |           2219 |     57.5 |              57.1 |               0.4 |                 2.1
+         11 | Pacific Asia | Eastern Asia    |           3171 |     57.3 |              56.8 |               0.6 |                 1.7
+         12 | LATAM        | Central America |           9001 |     57.3 |              57.3 |               0.0 |                 1.0
+         13 | USCA         | West of USA     |           2536 |     57.2 |              57.2 |               0.0 |                 1.9
+         14 | Africa       | North Africa    |           1013 |     57.1 |              57.0 |               0.0 |                 3.0
+         15 | Pacific Asia | Oceania         |           4175 |     57.1 |              56.7 |               0.3 |                 1.5
+         16 | LATAM        | South America   |           4738 |     56.9 |              57.1 |              -0.2 |                 1.4
+         17 | Pacific Asia | Central Asia    |            180 |     56.7 |              56.3 |               0.3 |                 7.2
+         18 | Africa       | Southern Africa |            380 |     56.3 |              55.8 |               0.5 |                 5.0
+         19 | Europe       | Northern Europe |           3564 |     56.0 |              57.0 |              -1.0 |                 1.6
+         20 | Europe       | Southern Europe |           3390 |     55.9 |              56.9 |              -1.0 |                 1.7
+         21 | LATAM        | Caribbean       |           2675 |     55.6 |              56.8 |              -1.2 |                 1.9
+         22 | Africa       | West Africa     |           1174 |     53.3 |              55.3 |              -2.0 |                 2.9
+         23 | USCA         | Canada          |            291 |     52.6 |              58.2 |              -5.6 |                 5.7
+
+
+== 08_same_day_cutoff
+    ordered    | shipped_orders | pct_of_orders | late_orders | late_pct | first_order | last_order | shortest_time_to_ship | longest_time_to_ship 
+---------------+----------------+---------------+-------------+----------+-------------+------------+-----------------------+----------------------
+ Before noon   |           1759 |          51.6 |           0 |      0.0 | 00:00:00    | 11:59:00   | 12:00:00              | 12:00:00
+ Noon or later |           1648 |          48.4 |        1648 |    100.0 | 12:00:00    | 23:59:00   | 12:00:00              | 12:00:00
+
+
+== 09_which_factor_matters
+       factor       | groups |  worst_group   | worst_late_pct |   best_group   | best_late_pct | gap_pts | pct_explained 
+--------------------+--------+----------------+----------------+----------------+---------------+---------+---------------
+ Shipping mode      |      4 | First Class    |          100.0 | Standard Class |          39.8 |    60.2 |         23.10
+ Region             |     23 | Central Africa |           60.0 | Canada         |          52.6 |     7.5 |          0.05
+ Customer segment   |      3 | Home Office    |           57.7 | Corporate      |          57.2 |     0.6 |          0.00
+ Order weekday      |      7 | Thursday       |           57.6 | Tuesday        |          56.9 |     0.7 |          0.00
+ Payment type       |      4 | DEBIT          |           57.5 | CASH           |          56.7 |     0.8 |          0.00
+ Product department |     11 | Pet Shop       |           61.4 | Discs Shop     |          56.8 |     4.7 |          0.00
+
+
+== 10_second_class_vs_standard
+       measure        | second_class | standard_class | difference | second_cumulative | standard_cumulative | margin_of_error 
+----------------------+--------------+----------------+------------+-------------------+---------------------+-----------------
+ Shipped in 2 days, % |         20.0 |           20.2 |       -0.2 |              20.0 |                20.2 |                
+ Shipped in 3 days, % |         19.8 |           20.0 |       -0.2 |              39.8 |                40.2 |                
+ Shipped in 4 days, % |         20.2 |           20.0 |        0.2 |              60.0 |                60.2 |                
+ Shipped in 5 days, % |         20.0 |           19.8 |        0.2 |              80.0 |                80.0 |                
+ Shipped in 6 days, % |         20.0 |           20.0 |        0.0 |             100.0 |               100.0 |                
+ Average days         |        4.003 |          3.995 |      0.008 |                   |                     |           0.029
+
+
+== 11_do_late_customers_come_back
+       situation        | orders | came_back_180d | came_back_pct 
+------------------------+--------+----------------+---------------
+ After a late order     |  25822 |          14475 |          56.1
+ After an on-time order |  19231 |          10765 |          56.0
+
+
+== 12_corrected_promises
+ step |               change               | late_orders | late_pct | change_pts | change_since_today_pts | orders_promised_longer | avg_days_taken 
+------+------------------------------------+-------------+----------+------------+------------------------+------------------------+----------------
+    0 | Today                              |       36048 |     57.3 |            |                    0.0 |                      0 |           3.50
+    1 | First Class promises 2 days        |       26446 |     42.0 |      -15.3 |                  -15.3 |                   9602 |           3.50
+    2 | Second Class sold as Standard      |       21551 |     34.3 |       -7.8 |                  -23.0 |                  21858 |           3.50
+    3 | Same Day closes at noon            |       19903 |     31.6 |       -2.6 |                  -25.7 |                  23506 |           3.50
+    4 | Optional: Standard promises 5 days |        9993 |     15.9 |      -15.8 |                  -41.4 |                  61138 |           3.50
+

@@ -1,0 +1,75 @@
+/// Past orders replayed against corrected promises, one change at a time. Not affected by slicers
+table 'Promise scenarios'
+	lineageTag: 091986fa-1371-5b17-af4f-185fe395c4df
+
+	/// Late rate if past orders had been given the corrected promises
+	measure 'Late rate in scenario' = DIVIDE(SUM('Promise scenarios'[Late orders in scenario]), SUM('Promise scenarios'[Shipped in scenario]))
+		formatString: 0.0%
+		lineageTag: b86ceb15-17e5-5853-baff-e45bd3d74c12
+
+	column Step
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 522576c6-d12e-5669-9b3c-d887f1d52ed5
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = User
+
+	column Change
+		dataType: string
+		lineageTag: 029524f1-463b-5f67-877c-4407da4482ec
+		summarizeBy: none
+		sourceColumn: change
+		sortByColumn: Step
+
+		annotation SummarizationSetBy = User
+
+	column 'Shipped in scenario'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4e3bfd07-0c5e-5344-ba51-238c1190bef7
+		summarizeBy: none
+		sourceColumn: shipped_orders
+
+		annotation SummarizationSetBy = User
+
+	column 'Late orders in scenario'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: b7394dfe-945e-520b-bd3a-666756e03171
+		summarizeBy: none
+		sourceColumn: late_orders
+
+		annotation SummarizationSetBy = User
+
+	column 'Orders promised longer'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: ba899a84-7b70-5332-831c-e181d2138e3f
+		summarizeBy: none
+		sourceColumn: orders_promised_longer
+
+		annotation SummarizationSetBy = User
+
+	column 'Days taken in scenario'
+		dataType: double
+		formatString: 0.00
+		lineageTag: c9c11eb0-f9ad-5b64-86aa-1b632dd5c7cd
+		summarizeBy: none
+		sourceColumn: avg_days_taken
+
+		annotation SummarizationSetBy = User
+
+	partition 'Promise scenarios' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "promise_scenarios"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+
