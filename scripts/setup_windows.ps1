@@ -108,7 +108,5 @@ Power BI Desktop is opening.
 1. Click Refresh. If it asks for a login, choose Database, user postgres and your password.
    If it offers an unencrypted connection, accept it: the database is on this computer.
 2. Compare the three pages with "Dashboard check" in README.md.
-3. Save a screenshot of each page in docs, replacing the preview with the same name:
-   dashboard-1-overview.png, dashboard-2-causes.png, dashboard-3-changes.png
 '@
 Invoke-Item -LiteralPath (Join-Path $root 'powerbi/SupplyChainDelay.pbip')
