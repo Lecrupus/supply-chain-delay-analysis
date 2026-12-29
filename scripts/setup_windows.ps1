@@ -26,7 +26,13 @@ function Find-Psql {
 
 function Install-Package($id, $extra) {
     & winget install --id $id --exact --source winget --accept-package-agreements --accept-source-agreements @extra
-    if ($LASTEXITCODE -ne 0) { throw "Installing $id failed (winget code $LASTEXITCODE)." }
+    # -1978335189: already installed and up to date
+    if ($LASTEXITCODE -notin 0, -1978335189) { throw "Installing $id failed (winget code $LASTEXITCODE)." }
+}
+
+function Test-Package($filter) {
+    & winget list @filter --accept-source-agreements | Out-Null
+    return $LASTEXITCODE -eq 0
 }
 
 function Invoke-Psql($database, $arguments) {
@@ -57,9 +63,10 @@ if ($psql) {
 }
 
 Step 'Power BI Desktop'
-& winget list --name 'Power BI Desktop' --accept-source-agreements | Out-Null
-if ($LASTEXITCODE -eq 0) { Write-Host 'Already installed.' }
-else { Install-Package 'Microsoft.PowerBI' @('--silent') }
+# The Microsoft Store edition has no winget ID, so look for it by name
+if ((Test-Package @('--id', 'Microsoft.PowerBI', '--exact')) -or (Test-Package @('--name', 'Power BI Desktop'))) {
+    Write-Host 'Already installed.'
+} else { Install-Package 'Microsoft.PowerBI' @('--silent') }
 
 Step 'Dataset'
 if (-not (Test-Path $csv)) {
