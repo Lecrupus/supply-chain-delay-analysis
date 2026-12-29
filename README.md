@@ -8,7 +8,7 @@
 ![What explains it: shipping mode has a 60-point gap in late rate, region 7.5 points, other factors less than 5](docs/dashboard-2-causes.png)
 ![What to change: Second Class matches Standard, Same Day fails from noon, late rate falls as promises are corrected](docs/dashboard-3-changes.png)
 
-*Layout previews drawn from the same database views the dashboard reads. Open `powerbi/SupplyChainDelay.pbip` for the live version.*
+*Screenshots from Power BI Desktop, December 2026, with all filters set to All.*
 
 ## Findings
 
